@@ -39,9 +39,11 @@ phonemized by `phonemize_lithuanian.py` with its three tables
 (`lt_kirciai.tsv`, `lt_raides.tsv`, `lt_kreipiniai.tsv`). Plain Piper without
 the phonemizer feeds the model raw letters and will not produce Lithuanian.
 
-The phonemizer is merged into piper1-gpl and will ship with Piper 1.9.0; with
-that Piper, a config saying `"phoneme_type": "lithuanian"` runs it
-automatically. Until then, phonemize with the module and pass IPA to Piper —
+The phonemizer is part of Piper itself since 1.9.0 (released 2026-12-03): a
+config saying `"phoneme_type": "lithuanian"`, like the one in the Piper
+catalogue, runs it automatically, and the Home Assistant Piper add-on loads the
+voice since 2.5.5. With the `text` config of this repository (for older Piper
+and for the number expander), phonemize with the module and pass IPA to Piper —
 `synth_reginute.py` (shared with Reginutė) does exactly that.
 
 The module also normalizes text first (`skaiciu_pletiklis.py`, picked up when
@@ -53,7 +55,12 @@ Recommended: `normalize_audio=False`, and long text split at punctuation
 
 ## Known limitations
 
-* **The voice needs the phonemizer** until Piper 1.9.0 — see above.
+* **The voice needs the phonemizer** — built into Piper 1.9.0 and newer; for
+  older Piper it ships with the voice, see above.
+* **The number expander is not part of Piper.** Through the Piper catalogue or
+  the Home Assistant Piper add-on, numbers are read by espeak-ng, often with
+  the wrong case endings; `synth_reginute.py` and `wyoming_reginute.py` use the
+  expander.
 * **The stress dictionary has individual errors.** It is derived, not checked
   word by word; words missing from it get espeak-ng's own guess.
 * **Homographs are not solved** — `nãmo` and `namõ` are spelled the same and

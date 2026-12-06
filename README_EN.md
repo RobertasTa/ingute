@@ -39,6 +39,10 @@ The model (`.onnx`, 63 MB) is in the
 [GitHub Release](https://github.com/RobertasTa/ingute/releases/tag/v1.0.0) and on
 [Hugging Face](https://huggingface.co/RobertasTa/lt_LT-ingute-medium).
 
+**Since 2026-12-04 Ingutė speaks straight from the Home Assistant Piper add-on**
+(2.5.5, with Piper 1.9.0): just pick her from the voice list. See "Home
+Assistant".
+
 ## What is here
 
 | File | What it is |
@@ -81,10 +85,21 @@ with wave.open("output.wav", "wb") as w:
     w.writeframes(i_int16(audio))
 ```
 
-⚠️ **Plain `piper -m lt_LT-ingute-medium.onnx` will not speak Lithuanian.** The
-config type is `text`, so Piper would feed the model raw letters. The
-phonemizer has to sit in front of the model, and `ReginuteSynth` does that for
-you.
+⚠️ **With this repository's config, plain `piper -m lt_LT-ingute-medium.onnx`
+will not speak Lithuanian.** The config type is `text`, so Piper would feed the
+model raw letters. The phonemizer has to sit in front of the model, and
+`ReginuteSynth` does that for you.
+
+Ingutė from the official Piper catalogue (`phoneme_type: lithuanian`) speaks
+with Piper 1.9.0 or newer and no extra files, only without the number expander:
+
+```bash
+pip install "piper-tts>=1.9.0"
+python3 -m piper_tts.download_voices lt_LT-ingute-medium
+python3 -m piper_tts -m lt_LT-ingute-medium -f laba.wav -- "Laba diena."
+```
+
+Both paths tested on 2026-12-06 with Piper 1.9.0.
 
 ⚠️ **Send long text through `ReginuteSynth`, not as one sequence.** The wrapper
 splits it at punctuation; a whole article in one sequence takes a lot of
@@ -92,9 +107,15 @@ memory.
 
 ## Home Assistant
 
-**Today — through Wyoming, about five minutes.** Ingutė runs as a separate
-Wyoming service beside your existing Piper add-on; nothing that already works is
-touched.
+**Simplest — the Piper add-on, 2.5.5 or newer** (since 2026-12-04, with Piper
+1.9.0): pick Ingutė (`lt_LT-ingute-medium`) as the voice of your Assist
+pipeline. The add-on's 2.5.5 release notes say so in their first point. The
+add-on has no number expander, so numbers often come out with the wrong case
+endings.
+
+**With the number expander — through Wyoming, about five minutes.** Ingutė runs
+as a separate Wyoming service beside your existing Piper add-on; nothing that
+already works is touched.
 
 Any Linux, as root (otherwise with `sudo`); tested on a clean Ubuntu 24.04 container, 2 cores, 2 GB:
 
@@ -141,14 +162,13 @@ Devices & Services → Add integration → Wyoming Protocol**, the host and port
 your Assist pipeline. Speed and voice name come from the model and its config;
 there is nothing to set.
 
-Once Piper 1.9.0 is released (the Lithuanian phonemizer is already merged into
-`piper1-gpl`), Ingutė — in the official Piper catalogue since 2026-10-20 —
-should appear in the Home Assistant Piper add-on with no extra files, and this
-server will no longer be needed.
-That is our expectation — we will check it when it is out.
+Since 2026-12-04 Ingutė — in the official Piper catalogue since 2026-10-20 —
+also speaks straight from the Home Assistant Piper add-on (2.5.5, see above).
+This server stays for the number expander and for add-ons older than 2.5.5.
 
 **Ears** (speech → text) in Lithuanian, on a CPU — [LT_ausys](https://github.com/RobertasTa/lt-ausys):
-~0.2 s per command, connected the same Wyoming way.
+~0.2 s per command; since 2026-12-04 the Home Assistant Whisper add-on (3.7.0)
+picks it for Lithuanian by itself.
 
 ### If she does not sound like the sample
 
@@ -159,12 +179,14 @@ That is our expectation — we will check it when it is out.
 | **Other voices stutter too** | Not the voice — the Wi-Fi between the speaker and Home Assistant. | Try any other Piper voice; if it stutters as well, move the speaker or the access point. |
 | The server exits: `phoneme_type='lithuanian'` | The config was taken from the official Piper catalogue, which is meant for Piper 1.9.0+. | This server needs `lt_LT-ingute-medium.onnx.json` from this repository (`phoneme_type: text`). |
 | The voice is called `reginute1` in Home Assistant | An old server from the Reginutė repository. | This repository's server takes the name from the model file (`ingute`); after updating, pick the voice again in your Assist pipeline. |
+| Ingutė is in the Piper add-on's voice list but does not speak | The Piper add-on is older than 2.5.5 (Piper older than 1.9.0). | Update the Piper add-on. |
 
 ## Known limitations
 
 | What | Why |
 |---|---|
-| **Needs the phonemizer** | By design: espeak-ng places Lithuanian pitch accents poorly. Until Piper 1.9.0 the phonemizer travels with the voice. |
+| **Needs the phonemizer** | By design: espeak-ng places Lithuanian pitch accents poorly. Since Piper 1.9.0 it is part of Piper itself; for older Piper and for our paths it travels with the voice. |
+| **Piper has no number expander** | Through the Piper catalogue or the Home Assistant Piper add-on, numbers are read by espeak-ng, often with the wrong case endings. Our wrapper and server use the expander. |
 | **Occasional stress errors** | The dictionary was built automatically, not checked word by word. Words it does not contain (rare words, proper names) get espeak-ng's guess. |
 | **Homographs unsolved** — `nãmo` ("of the house") vs `namõ` ("homewards") | Spelled the same, they differ only in accent. A dictionary cannot choose; that takes sentence context. |
 | **`length_scale` 1.15 is a judgement by ear** | Chosen by listening. If you prefer faster or slower, change it. |

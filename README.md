@@ -38,6 +38,9 @@ katalogo balsai.
 Modelis (`.onnx`, 63 MB) — [GitHub Release](https://github.com/RobertasTa/ingute/releases/tag/v1.0.0)
 arba [Hugging Face](https://huggingface.co/RobertasTa/lt_LT-ingute-medium).
 
+**Nuo 2026-12-04 Ingutė kalba tiesiai iš Home Assistant Piper priedo** (2.5.5,
+su Piper 1.9.0): užtenka ją pasirinkti iš balsų sąrašo. Žr. „Home Assistant“.
+
 ## Kas čia guli
 
 | Failas | Kas tai |
@@ -81,17 +84,33 @@ with wave.open("isvestis.wav", "wb") as w:
     w.writeframes(i_int16(garsas))
 ```
 
-⚠️ **Grynas `piper -m lt_LT-ingute-medium.onnx` lietuviškai nekalbės.** Šio
-konfigo tipas yra `text`: Piperis modeliui paduotų plikas raides. Fonemizatorius
-turi stovėti prieš modelį, ir `ReginuteSynth` tai daro už jus.
+⚠️ **Su šio repo konfigu grynas `piper -m lt_LT-ingute-medium.onnx` lietuviškai
+nekalbės.** Šio konfigo tipas yra `text`: Piperis modeliui paduotų plikas raides.
+Fonemizatorius turi stovėti prieš modelį, ir `ReginuteSynth` tai daro už jus.
+
+Oficialaus Piper katalogo Ingutė (`phoneme_type: lithuanian`) su Piper 1.9.0 ar
+naujesniu kalba be jokių papildomų failų, tik be skaičių plėtiklio:
+
+```bash
+pip install "piper-tts>=1.9.0"
+python3 -m piper_tts.download_voices lt_LT-ingute-medium
+python3 -m piper_tts -m lt_LT-ingute-medium -f laba.wav -- "Laba diena."
+```
+
+Abu keliai išbandyti 2026-12-06 su Piper 1.9.0.
 
 ⚠️ **Ilgą tekstą leiskite per `ReginuteSynth`, ne viena seka.** Apvalkalas jį
 skaido ties skyryba; visas straipsnis viena seka suvalgo daug atminties.
 
 ## Home Assistant
 
-**Jau dabar — per Wyoming, apie 5 minutes.** Ingutė prijungiama kaip atskira
-Wyoming tarnyba šalia jūsų esamo Piper priedo; nieko esamo neliečia.
+**Paprasčiausia — Piper priedas 2.5.5 ar naujesnis** (nuo 2026-12-04, su Piper
+1.9.0): Assist konvejeryje kaip balsą pasirinkite Ingutę (`lt_LT-ingute-medium`).
+Priedo 2.5.5 leidimo pastabose tai parašyta pirmu punktu. Skaičių plėtiklio
+priedas neturi, tad skaičiai dažnai skamba ne tais linksniais.
+
+**Su skaičių plėtikliu — per Wyoming, apie 5 minutes.** Ingutė prijungiama kaip
+atskira Wyoming tarnyba šalia jūsų esamo Piper priedo; nieko esamo neliečia.
 
 Bet koks Linux, root'u (kitaip — su `sudo`); išbandyta švariame Ubuntu 24.04 konteineryje, 2 branduoliai, 2 GB:
 
@@ -137,13 +156,13 @@ Protocol**, serverio adresas ir portas 10250 — balsas atsiras kaip `ingute`;
 Assist konvejeryje pasirinkite jį teksto į šneką varikliu. Tempas ir balso
 vardas imami iš modelio ir jo konfigo — nurodyti nieko nereikia.
 
-Kai išeis Piper 1.9.0 (lietuviškas fonemizatorius jau įlietas į `piper1-gpl`),
-Ingutė — oficialiame Piper kataloge nuo 2026-10-20 — turėtų atsirasti Home
-Assistant Piper priede be jokių papildomų failų, ir šio serverio nebereikės.
-Tai mūsų lūkestis — patikrinsim, kai išeis.
+Nuo 2026-12-04 Ingutė — oficialiame Piper kataloge nuo 2026-10-20 — kalba ir
+tiesiai iš Home Assistant Piper priedo (2.5.5, žr. aukščiau). Šis serveris
+lieka dėl skaičių plėtiklio ir priedams, senesniems nei 2.5.5.
 
 **Ausys** (šneka → tekstas) lietuviškai, procesoriuje — [LT_ausys](https://github.com/RobertasTa/lt-ausys):
-komandai ~0,2 s, prijungiama tuo pačiu Wyoming keliu.
+komandai ~0,2 s; nuo 2026-12-04 Home Assistant Whisper priedas (3.7.0) lietuvių
+kalbai jas parenka pats.
 
 ### Jei skamba ne taip, kaip pavyzdyje
 
@@ -154,12 +173,14 @@ komandai ~0,2 s, prijungiama tuo pačiu Wyoming keliu.
 | **Trūkčioja ir kiti balsai** | Ne balsas, o Wi-Fi tarp kolonėlės ir Home Assistant. | Patikrinkite su bet kuriuo kitu Piper balsu; jei trūkčioja ir jis — kolonėlę ar prieigos tašką arčiau. |
 | Serveris nepasileidžia: `phoneme_type='lithuanian'` | Paimtas konfigas iš oficialaus Piper katalogo — jis skirtas Piper 1.9.0+. | Šiam serveriui reikia `lt_LT-ingute-medium.onnx.json` iš šio repo (`phoneme_type: text`). |
 | Balsas Home Assistant'e vadinasi `reginute1` | Senas serveris iš Reginutės repo. | Šio repo serveris vardą ima iš modelio failo (`ingute`); po atnaujinimo Assist konvejeryje balsą pasirinkite iš naujo. |
+| Ingutė yra Piper priedo balsų sąraše, bet nekalba | Piper priedas senesnis nei 2.5.5 (Piper senesnis nei 1.9.0). | Atnaujinkite Piper priedą. |
 
 ## Žinomos ribos
 
 | Kas | Kodėl |
 |---|---|
-| **Reikia fonemizatoriaus** | Taip padaryta sąmoningai: espeak-ng lietuviškas priegaides deda netiksliai. Iki Piper 1.9.0 fonemizatorius keliauja kartu su balsu. |
+| **Reikia fonemizatoriaus** | Taip padaryta sąmoningai: espeak-ng lietuviškas priegaides deda netiksliai. Nuo Piper 1.9.0 jis yra pačiame Piperyje; senesniam Piperiui ir mūsų keliams jis keliauja kartu su balsu. |
+| **Skaičių plėtiklio Piper neturi** | Per Piper katalogą ar Home Assistant Piper priedą skaičius skaito espeak-ng, dažnai ne tais linksniais. Mūsų apvalkalas ir serveris plėtiklį naudoja. |
 | **Pavienės kirčio klaidos** | Žodynas sudarytas automatiškai, ne tikrintas žodis po žodžio. Žodžiai, kurių žodyne nėra (reti, tikriniai vardai), gauna espeak-ng spėjimą. |
 | **Homografai neišspręsti** — `nãmo` („nãmo stogas“) ir `namõ` („eiti namõ“) | Rašoma vienodai, skiriasi tik kirtis. Žodynas negali pasirinkti — tam reikia sakinio konteksto. |
 | **Tempas `length_scale` 1,15 — ausies sprendimas** | Parinktas klausant. Norite greičiau ar lėčiau — keiskite drąsiai. |
